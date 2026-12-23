@@ -41,7 +41,7 @@ main section[hidden],#pbar[hidden]{display:none}@media(max-width:600px){header.b
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:10px}
 .thumbs button{padding:6px;display:grid;gap:4px;font-size:14px;line-height:1.25;align-content:start;text-align:left}.thumbs svg{width:100%;height:auto;display:block;border-radius:6px;background:#fff}
-.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}.key span{display:flex;align-items:center;gap:6px}.key svg{width:34px;height:34px;background:#fff;border-radius:6px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}.key span{display:flex;align-items:center;gap:6px}.key svg{width:40px;height:40px;background:#fff;border-radius:6px}
 .rounds{list-style:none;margin:0;padding:0}.rounds li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:12px 0;border-top:1.5px solid var(--line)}
 .rounds button{padding:0;width:44px;height:44px;border-radius:50%;border:2px solid var(--line)}.rounds p{grid-column:1/-1;margin:4px 0 0;font-size:15px}
 #msg{pointer-events:none;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1b2147;color:#fff;padding:12px 18px;border-radius:10px;max-width:90vw;z-index:9}#msg:empty{display:none}
@@ -344,7 +344,7 @@ function build(D){
   D.r.forEach((id,k)=>{const last=k===D.r.length-1;if(!fits(id,p,last))id='dc';ids.push(id);
     const u=U[id],e=[],gap=id==='granny'&&!D.fit&&p.T%3===0,a=gap?3:ST[u.st],T=p.T+(gap?3:2*a),d=dOf(T);
     const base=q=>[px(q,p.T),-(p.d+.08)],tp=t=>[px(t,T),top(d)];
-    for(let i=0;i<a;i++)e.push({s:u.st,b:[[-p.d*.97,-p.d*.97]],t:tp(i)},{s:u.st,b:[[p.d*.97,-p.d*.97]],t:tp(T-1-i)});
+    for(let i=0;i<a;i++)e.push({s:u.st,b:[[.1-p.d,.1-p.d]],t:tp(i)},{s:u.st,b:[[p.d-.1,.1-p.d]],t:tp(T-1-i)});
     let x;const cor=`(${a>1?a+' ':''}${u.st}, ch 2, ${a>1?a+' ':''}${u.st}) in each corner space. Each side: `;
     if(gap){const m=p.T/3-1;for(let j=0;j<m;j++)for(let i=0;i<3;i++)e.push({s:'dc',b:[base(j*3+2.5)],t:tp(3+j*3+i)});
       x=cor+(m?`3 dc in the space after every 3rd stitch, ${m} time${m>1?'s':''}.`:'nothing between corners.')}
@@ -413,30 +413,52 @@ function randSquare(n,cen,allow){if(fitOn()&&n<=FITMAX)return matchSquare(n,cen,
 function extend(D,k){const e=U[D.r.at(-1)]?.last?D.r.pop():null,bc=e?D.col[rounds(D)]:null,from=rounds(D);D.plan??={how:'new',k:3,m:[]};D.col=D.col.slice(0,from);growSq(D,Math.min(MAXR-(e?1:0),from+k),D.fit?S.allow.filter(q=>!U[q].last):S.allow);if(D.fit){const add=rounds(D)-from,was=D.r.length-add,full=D.r.slice(0,was).reduce((a,q)=>a+grw(q),0);settle(D,was,full+2*add,S.allow);D.fit+=add}if(e)D.r.push(e);paintG(D,from);if(e&&bc!=null&&S.gcm==='bal')D.col[rounds(D)-1]=bc;return D}
 /* big squares: each round is a few long paths, drawn once and turned four times */
 let rgid=0;
-function bulk(els,view){let p='',q='',w='',x='';const n=v=>+v.toFixed(2);
+function bulk(els,view){let p='',x='';const n=v=>+v.toFixed(2);
   if(view==='chart'){for(const e of els){if(e.s==='ch'&&e.a===0){p+=`M${n(e.p[0]-.4)} ${n(e.p[1])}a.4 .19 0 1 0 .8 0a.4 .19 0 1 0-.8 0`;continue}const t=stitch(e,'chart');const m=t.match(/^<path d="([^"]*)"\/>$/);if(m)p+=m[1];else x+=t}return`<path d="${p}"/>${x}`}
-  for(const e of els){if(e.s==='ch'){const v=u(e.a);q+=`M${n(e.p[0]-v[0]*.3)} ${n(e.p[1]-v[1]*.3)}L${n(e.p[0]+v[0]*.3)} ${n(e.p[1]+v[1]*.3)}`;continue}
-    if(e.s==='picot'){q+=`M${n(e.t[0]-.3)} ${n(e.t[1]-.45)}L${n(e.t[0])} ${n(e.t[1]-.8)}L${n(e.t[0]+.3)} ${n(e.t[1]-.45)}`;continue}
-    let g='';for(const b of e.b)g+=`M${n(b[0])} ${n(b[1])}L${n(e.t[0])} ${n(e.t[1])}`;if(/puff|bobble|popcorn|FP/.test(e.s))w+=g;else p+=g;const b=e.b[0],L=Math.hypot(e.t[0]-b[0],e.t[1]-b[1])||1,dx=-(e.t[1]-b[1])/L*.28,dy=(e.t[0]-b[0])/L*.28;q+=`M${n(e.t[0]-dx)} ${n(e.t[1]-dy)}L${n(e.t[0]+dx)} ${n(e.t[1]+dy)}`}
-  return col=>[[p,.48],[w,.85],[q,.44]].filter(z=>z[0]).map(([d,t])=>`<path d="${d}" stroke="${col.d}" stroke-width="${f(t+.22)}"/><path d="${d}" stroke="${col.m}" stroke-width="${t}"/>`).join('')}
+  return bulkYarn(els)}
 /* thumbnails of big squares: one textured band per round */
 function bands(D,o){const pal=o.pal||S.pal,C=CEN[D.center],st=statesOf(D),z=[];if(C.ring)C.ring.forEach((g,i)=>z.push({c:i,r:g.r}));else if(C.lace)z.push({c:0,d:2.5});st.forEach((p,k)=>z.push({c:preN(D.center)-1+k,d:dOf(p.T),id:D.r[k-1]}));
   const m=z.at(-1).d+2,g=z.reverse().map(q=>{const c=gcol(q.c,D,pal),lace=q.id&&U[q.id].w>1;return q.r?`<circle r="${q.r}" fill="${css(c)}" stroke="${shade(c,-17)}" stroke-width=".3"/>`:`<rect x="${-q.d}" y="${-q.d}" width="${2*q.d}" height="${2*q.d}" rx=".8" fill="${css(c)}" stroke="${shade(c,-17)}" stroke-width=".35"/><rect x="${-q.d+.9}" y="${-q.d+.9}" width="${2*q.d-1.8}" height="${2*q.d-1.8}" fill="none" stroke="${shade(c,lace?-20:-9)}" stroke-width="1.1" stroke-dasharray="${lace?'.9 '+(U[q.id].w-.9).toFixed(1):'.25 .75'}"/>`}).join(''),L=gcol(rounds(D)-1,D,pal).L;
   return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-m} ${-m} ${2*m} ${2*m}" role="img" aria-label="Granny blanket"><rect x="${-m}" y="${-m}" width="${2*m}" height="${2*m}" fill="${L>55?(o.gray?grey(20):'#26305f'):(o.gray?grey(95):'#f4eef1')}"/>${g}</svg>`}
 /* symbols, in units of one stitch */
+/* ---------- yarn view: stitches drawn as strands ----------
+ Each stitch is a few strand shapes: two legs for the post, one diagonal wrap for each
+ yarn over (so the wraps match the slashes on the chart), and the braided V on top.
+ parts() gives [layer, fill, outline, center line]; layers stack from back to front. */
+function parts(e){const out=[],n=v=>+v.toFixed(2);
+  /* strand from a to b, half as thick as w, bowed sideways by bow */
+  const strand=(Q,lay,fill,x0,k0,x1,k1,w,bow=0)=>{const dx=x1-x0,dk=k1-k0,l=Math.hypot(dx,dk)||1,nx=-dk/l,nk=dx/l,c=w/.75,p=(t,o)=>{const[a,b]=Q(x0+dx*t+nx*o,k0+dk*t+nk*o);return n(a)+' '+n(b)};
+    out.push([lay,fill,`M${p(0,0)}C${p(.07,bow+c)} ${p(.93,bow+c)} ${p(1,0)}C${p(.93,bow-c)} ${p(.07,bow-c)} ${p(0,0)}Z`,`M${p(.12,bow*.35)}Q${p(.5,bow*1.02)} ${p(.88,bow*.35)}`])};
+  const turned=(x,y,a)=>{const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);return(o,k)=>[x+o*c+k*s,y+o*s-k*c]};
+  const vee=(Q,k,s=1,lay=6)=>{if(e.h&&e.t&&lay===6){Q=turned(e.t[0],e.t[1],0);k=0}strand(Q,lay,'m',-.6*s,k,.47*s,k+.19*s,.135*s);strand(Q,lay,'m',-.6*s,k,.47*s,k-.17*s,.135*s)};
+  if(e.s==='ch'){vee(turned(e.p[0],e.p[1],e.a),0,1.04);return out}
+  const t=e.t,frame=b=>{const L=Math.hypot(t[0]-b[0],t[1]-b[1])||1,ux=(t[0]-b[0])/L,uy=(t[1]-b[1])/L;return[(o,k)=>[b[0]+ux*k-uy*o,b[1]+uy*k+ux*o],L]};
+  if(e.s==='picot'){for(const[o,k,a]of[[-.36,.42,-58],[.36,.42,58],[0,.78,0]])vee(turned(t[0]+o,t[1]-k,a),0,.72,7);return out}
+  const mb=[e.b.reduce((a,v)=>a+v[0],0)/e.b.length,e.b[0][1]],[Q,L]=frame(mb);
+  if(e.s==='dc3tog'){for(const b of[e.b[0],e.b[2]||e.b[0],e.b[1]||e.b[0]]){const[q,l]=frame(b);strand(q,1,'m',-.1,0,-.09,l-.05,.13);strand(q,1,'m',.1,0,.09,l-.05,.13);strand(q,2,'m',-.24,l*.42,.24,l*.42+.2,.09)}strand(Q,3,'l',-.3,L-.32,.3,L-.32,.1);vee(Q,L);return out}
+  if(e.s==='puff'||e.s==='bobble'){const w=e.s==='puff'?.16:.14;for(const o of[-1,1])strand(Q,1,'s',o*.16,.02,o*.12,L-.12,w,-o*.5);for(const o of[-1,1])strand(Q,2,'m',o*.09,.02,o*.07,L-.12,w,-o*.25);strand(Q,3,'l',0,.02,0,L-.12,w);if(e.s==='bobble')for(const o of[-.3,0,.3])strand(Q,4,'m',o-.16,L*.45,o+.16,L*.45+.2,.075);strand(Q,5,'m',-.3,L-.2,.3,L-.2,.1);vee(Q,L);return out}
+  if(e.s==='popcorn'){strand(Q,1,'s',0,-.02,0,L-.1,.62);for(const o of[-1,1])strand(Q,2,'m',o*.2,.05,o*.2,L-.2,.15,-o*.26);strand(Q,3,'l',0,.05,0,L-.2,.17);strand(Q,4,'m',-.42,L-.22,.42,L-.22,.13,.1);vee(Q,L);return out}
+  if(e.s==='sc'||e.s==='scblo'){strand(Q,1,'m',.02,-.04,-.27,L-.12,.2,.03);strand(Q,1,'m',-.02,-.04,.27,L-.12,.2,-.03);if(e.s==='scblo')strand(Q,5,'l',-.5,L-.36,.5,L-.36,.1);vee(Q,L);return out}
+  const lean=Math.abs(t[0]-mb[0])>.8*(e.h?1:99),F=e.s==='FPdc',B=e.s==='BPdc',w=F?.26:B?.15:.195,x=F?.23:B?.15:.2,c=F?'l':B?'s':'m',la=F?3:1;
+  strand(Q,la,c,-x*.8,-.05,-x,L-.1,w,.03);strand(Q,la,c,x*.8,-.05,x,L-.1,w,-.03);
+  if(e.s==='hdc')strand(Q,2,'m',-.42,L-.42,.42,L-.36,.11);else for(const k of e.s==='tr'?(lean?[.52,.7]:[.36,.6]):[lean?.6:.46])strand(Q,la+1,c,-(lean?.29:.36)-(F?.1:0),L*k-.14,(lean?.29:.36)+(F?.1:0),L*k+.16,F?.15:lean?.095:.115);
+  if(B)strand(Q,4,'m',-.55,.3,.55,.3,.13);vee(Q,L);return out}
+const tones=c=>{const k=c.L<40;return{m:k?shade(c,5):css(c),d:shade(c,k?-Math.min(22,c.L-5):-25),l:shade(c,c.L>85?4:k?14:9),s:shade(c,k?-3:-8),h:shade(c,c.L>80?-10:k?30:18)}};
+const drawParts=(P,col,fine)=>P.map(([,k,d,h])=>`<path d="${d}" fill="${col[k]}" stroke="${col.d}" stroke-width=".07"/>`+(fine?`<path d="${h}" stroke="${col.h}" stroke-width=".05" stroke-dasharray=".13 .1" opacity=".8"/>`:'')).join('');
+/* many stitches at once: same shapes, joined into one path for each layer */
+function bulkYarn(els){const m=new Map;for(const e of els)for(const[l,k,d]of parts(e)){const q=l+k;m.set(q,(m.get(q)||'')+d)}return col=>[...m].sort((a,b)=>a[0]<b[0]?-1:1).map(([q,d])=>`<path d="${d}" fill="${col[q.slice(-1)]}" stroke="${col.d}" stroke-width=".07"/>`).join('')}
+/* background that stands apart from every yarn color in use */
+const yarnBg=pal=>{const q=s=>{const c=lch(s);return[c.L,c.C*Math.cos(c.h*Math.PI/180),c.C*Math.sin(c.h*Math.PI/180)]},P=pal.map(c=>q(css(c)));let b='',m=-1;for(const s of['#f4eef1','#26305f','#6d7079','#b9b4b8']){const a=q(s),d=Math.min(...P.map(p=>Math.hypot(a[0]-p[0],a[1]-p[1],a[2]-p[2])));if(d>m){m=d;b=s}}return b};
+const yarnKey=k=>{const e=k==='ch'?{s:k,p:[0,0],a:0}:{s:k,b:k==='dc3tog'?[[-.75,1.05],[0,1.05],[.75,1.05]]:[[0,/^sc/.test(k)?.6:1.05]],t:k==='picot'?[0,.5]:[0,/^sc/.test(k)?-.5:-1]},c=S.pal.reduce((a,b)=>Math.abs(b.L-62)<Math.abs(a.L-62)?b:a);return`<svg viewBox="-1.3 -1.35 2.6 2.7" aria-hidden="true">${drawParts(parts(e),tones(c),true)}</svg>`};
+/* very big blankets seen whole: stitches are too small for strands, so use plain lines */
+function liteYarn(els){let p='',q='';const n=v=>+v.toFixed(1);for(const e of els){const[x,y]=e.t||e.p;q+=`M${n(x-.35)} ${n(y)}h.7`;if(e.b)for(const b of e.b)p+=`M${n(b[0])} ${n(b[1])}L${n(x)} ${n(y)}`}
+  return col=>[[p,.5],[q,.42]].filter(z=>z[0]).map(([d,w])=>`<path d="${d}" fill="none" stroke="${col.d}" stroke-width="${f(w+.24)}"/><path d="${d}" fill="none" stroke="${col.m}" stroke-width="${w}"/>`).join('')}
 function stitch(e,view,col){
+  if(view==='yarn')return drawParts(parts(e),col,col.fine);
   if(e.s==='ch'){const[x,y]=e.p,tr=`transform="translate(${f(x)} ${f(y)}) rotate(${f(e.a)})"`;
-    return view==='yarn'?`<g ${tr}><ellipse rx=".62" ry=".36" fill="${col.d}"/><ellipse rx=".5" ry=".25" cy="-.03" fill="${col.m}"/><path d="M-.32 -.06Q0 -.2 .32 -.06" stroke="${col.l}" stroke-width=".08" fill="none"/></g>`:`<ellipse ${tr} rx=".4" ry=".19"/>`}
+    return`<ellipse ${tr} rx=".4" ry=".19"/>`}
   const t=e.t,b=e.b[0],bm=[e.b.reduce((a,v)=>a+v[0],0)/e.b.length,b[1]],L=Math.hypot(t[0]-bm[0],t[1]-bm[1])||1,ux=(t[0]-bm[0])/L,uy=(t[1]-bm[1])/L,nx=-uy,ny=ux;
   const P=(k,o)=>`${f(bm[0]+ux*k+nx*o)} ${f(bm[1]+uy*k+ny*o)}`,ang=f(Math.atan2(ny,nx)*180/Math.PI);
-  if(view==='yarn'){
-    const g=(d,w)=>`<path d="${d}" stroke="${col.d}" stroke-width="${w+.22}"/><path d="${d}" stroke="${col.m}" stroke-width="${w}"/><path d="${d}" stroke="${col.l}" stroke-width="${f(w*.18)}" stroke-dasharray=".2 .22"/>`;
-    const cap=`<g transform="translate(${P(L,0)}) rotate(${ang})"><ellipse rx=".6" ry=".34" fill="${col.d}"/><ellipse rx=".5" ry=".23" cy="-.02" fill="${col.m}"/></g>`;
-    if(e.s==='sc'||e.s==='scblo')return g(`M${P(0,0)}L${P(L*.93,0)}`,.62)+cap;
-    if(e.s==='picot')return[[-.35,.45],[0,.85],[.35,.45]].map(([o,k])=>`<circle cx="${f(t[0]+o)}" cy="${f(t[1]-k)}" r=".3" fill="${col.m}" stroke="${col.d}" stroke-width=".1"/>`).join('');
-    if(e.s==='dc3tog')return e.b.map(q=>g(`M${f(q[0])} ${f(q[1])}L${P(L*.9,0)}`,.4)).join('')+cap;
-    if(e.s==='puff'||e.s==='bobble'||e.s==='popcorn')return[-.5,.5,-.2,.2].map(o=>g(`M${P(0,0)}Q${P(L*.55,o*2)} ${P(L*.92,0)}`,.42)).join('')+cap;
-    const w=e.s==='hdc'?.6:e.s==='FPdc'?.78:e.s==='BPdc'?.34:.5;return g(`M${P(0,0)}L${P(L*.95,0)}`,w)+(e.s==='FPdc'||e.s==='BPdc'?`<path d="M${P(0,0)}L${P(L*.9,0)}" stroke="${e.s==='FPdc'?col.l:col.d}" stroke-width=".3"/>`:'')+cap}
   const line=(d)=>`<path d="${d}"/>`,bar=(k,w=.27)=>`M${P(k,-w)}L${P(k,w)}`,sl=k=>`M${P(k-.13,-.2)}L${P(k+.13,.2)}`;
   const k0=.12,k1=L-.08;
   switch(e.s){
@@ -456,14 +478,14 @@ const gcol=(i,D,pal)=>pal[(D.col[i]??i)%pal.length];
 function square(D,o={}){
   const pal=o.pal||S.pal,view=o.view||S.view;if(o.small&&rounds(D)>12)return bands(D,o);const B=o.B||build(D),m=view==='yarn'?1.6:1.3;
   const huge=B.rounds.length>14;
-  const g=B.rounds.map((r,i)=>{if(huge&&!r.full){const c=gcol(i,D,pal),id='rg'+(++rgid),k=bulk(r.els,view),ink=css({...c,L:Math.min(c.L,46)});return`<g fill="none" stroke-linecap="round" ${view==='yarn'?'':`stroke="${ink}" stroke-width=".1"`}><g id="${id}">${view==='yarn'?k({m:css(c),d:shade(c,-17)}):k}</g>${[90,180,270].map(a=>`<use href="#${id}" transform="rotate(${a})"/>`).join('')}</g>`}
-    const c=gcol(i,D,pal),col=view==='yarn'?{m:css(c),d:shade(c,-17),l:shade(c,13)}:0,body=r.els.map(e=>stitch(e,view,col)).join('');
+  if(view==='yarn')B.rounds.forEach(r=>{if(!r.full)r.els.forEach(e=>e.h=1)});const g=B.rounds.map((r,i)=>{if(huge&&!r.full){const c=gcol(i,D,pal),id='rg'+(++rgid),near=o.zoom?r.els.filter(e=>Math.abs((e.t||e.p)[0])>B.d+m-29):r.els,k=view==='yarn'&&!o.zoom&&B.rounds.length>45?liteYarn(r.els):bulk(near,view),ink=css({...c,L:Math.min(c.L,46)});return`<g fill="none" stroke-linecap="round" ${view==='yarn'?'':`stroke="${ink}" stroke-width=".1"`}><g id="${id}">${view==='yarn'?k(tones(c)):k}</g>${[90,180,270].map(a=>`<use href="#${id}" transform="rotate(${a})"/>`).join('')}</g>`}
+    const c=gcol(i,D,pal),col=view==='yarn'?{...tones(c),fine:!o.small}:0,body=r.els.map(e=>stitch(e,view,col)).join('');
     const ink=css({...c,L:Math.min(c.L,46)});
     const at=view==='yarn'?'fill="none" stroke-linecap="round"':`fill="none" stroke="${ink}" stroke-width=".1" stroke-linecap="round"`;
-    return`<g ${at}>${r.full?body:[0,90,180,270].map(a=>`<g transform="rotate(${a})">${body}</g>`).join('')}</g>`});
+    const id='rg'+(++rgid);return`<g ${at}>${r.full?body:`<g id="${id}">${body}</g>${[90,180,270].map(a=>`<use href="#${id}" transform="rotate(${a})"/>`).join('')}`}</g>`});
   if(view==='yarn')g.reverse();
   const H=B.d+m,lastC=gcol(B.rounds.length-1,D,pal);
-  const L=lastC.L,bg=view==='yarn'?(o.gray?(L>55?grey(20):grey(95)):(L>55?'#26305f':'#f4eef1')):'#fff';
+  const L=lastC.L,bg=view==='yarn'?(o.gray?(L>55?grey(20):grey(95)):yarnBg([...new Set(B.rounds.map((_,i)=>gcol(i,D,pal)))])):'#fff';
   const ring=view==='chart'?`<circle r=".45" fill="none" stroke="#1b2147" stroke-width=".1"/>`:'';
   return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${o.zoom?`${f(H-26)} ${f(-H)} 26 26`:`${f(-H)} ${f(-H)} ${f(2*H)} ${f(2*H)}`}" ${o.attr||''} role="img" aria-label="Granny square"><rect x="${f(-H)}" y="${f(-H)}" width="${f(2*H)}" height="${f(2*H)}" fill="${bg}"/>${g.join('')}${ring}</svg>`}
 const UK={'half double crochet':'half treble crochet','double crochet':'treble crochet','single crochet':'double crochet','treble crochet':'double treble crochet',hdc:'htr',sc:'dc',dc3tog:'tr3tog',FPdc:'FPtr',BPdc:'BPtr',dc:'tr',tr:'dtr',skip:'miss',skipped:'missed'};
@@ -720,7 +742,7 @@ function drawG(){const D=S.g,B=build(D),stt=statesOf(D),N=B.rounds.length,cutAt=
   $('g-more').hidden=N<=14;$('g-more').textContent=gAll?'Show only the last 8 rounds':`Show all ${N} rounds`;$('v-zoom').hidden=N<=12;$('v-zoom').setAttribute('aria-pressed',gZoom&&N>12);
   const many=['motif','mirror','evolve','block'].includes(S.grow)||S.grow==='any';$('g-motl').hidden=!many&&S.gcm!=='motif';$('g-blkl').hidden=!['fade','block'].includes(S.gcm);$('g-addm').hidden=!P||!['motif','mirror','evolve'].includes(P.how);
   $('g-plan').textContent=!P||P.how==='new'?'Each round uses a different stitch from the ones just before it.':['motif','mirror'].includes(P.how)?`Motif: ${cycleOf(P).map(i=>tm(U[i].n).toLowerCase()).join(', ')}, then start again.`:P.how==='evolve'?`Motif right now: ${P.m.map(i=>tm(U[i].n).toLowerCase()).join(', ')}. One stitch changes each time it repeats.`:P.how==='block'?`Each stitch lasts ${P.k} rounds before it changes.`:`Every other round is plain ${tm(U[P.m[0]].n).toLowerCase()}.`;$('g-title').textContent=tm(gName(D));$('g-stage').innerHTML=square(D,{B,zoom:gZoom&&N>12});
-  $('g-key').innerHTML=S.view==='chart'?usedSym(B).map(k=>`<span>${symSvg(k)}${tm(SYM[k])}</span>`).join(''):'';
+  $('g-key').innerHTML=usedSym(B).map(k=>`<span>${symSvg(k)}${yarnKey(k)}${tm(SYM[k])}</span>`).join('');
   const pre=preN(D.center);
   $('g-rounds').innerHTML=B.rounds.map((r,i)=>{if(i<cutAt)return'';const c=gcol(i,D,S.pal),k=i-pre;
     return`<li><button data-c="${i}" style="background:${css(c)}" aria-label="Round ${i+1} color, ${nameOf(c)}. Tap to change"></button>${k<0?`<strong style="align-self:center">Round ${i+1}: ${tm(r.n)}</strong>`:`<select data-r="${k}" aria-label="Round ${i+1} stitch">${optsFor(stt,k,D).map(o=>`<option value="${o}" ${o===r.id?'selected':''}>Round ${i+1}: ${tm(U[o].n)}${D.fit&&grw(o)!==grw(r.id)?' (changes size)':''}</option>`).join('')}</select>`}<p>${tm(r.x)}</p></li>`}).join('');
@@ -793,12 +815,12 @@ function randRows(){const n=S.rn||1+Math.floor(Math.random()*6);
 const rName=D=>{const k=JSON.stringify(D.rows.map(rkey))+D.er,z=CLASSIC.find(q=>JSON.stringify(q[1].rows.map(rkey))+q[1].er===k);if(z)return z[0];const a=[...new Set(D.rows.filter(q=>unit(q).w>1||q.id==='blo').map(q=>unit(q).n))],b=a.length?a:[unit(D.rows[0]).n];return b.slice(0,2).map((v,i)=>i?v.toLowerCase():v).join(' and ')+(b[0]==='Filet'?` motif, ${D.rows[0].cells.length} squares wide`:'')};
 function swatch(D,o={}){const view=o.view||S.view,pal=o.pal||S.pal,M=multOf(D),nR=D.rows.length,k=Math.max(o.thumb?1:2,Math.round((o.thumb?14:view==='yarn'?26:17)/M)),n=o.thumb?Math.max(7,nR+1):view==='yarn'?Math.max(14,nR*2+1):Math.max(6,Math.min(13,nR*2+1)),W=work(D,k,n),step=+S.rstripe;
   const cOf=r=>pal[(step?D.col[Math.floor((r-1)/step)%D.col.length]:D.col[0])%pal.length];
-  const g=W.rows.map(q=>{const C=cOf(q.r),col=view==='yarn'?{m:css(C),d:shade(C,-17),l:shade(C,13)}:0,tc=TCH[q.st],h=q.y1-q.y0,tx=q.rs?W.T-.1:-.9,E=q.E.concat(o.thumb||view==='yarn'?[]:Array.from({length:tc},(_,i)=>({s:'ch',p:[tx,-(q.y0+(i+.5)*h/tc)],a:90})));
+  if(view==='yarn')W.rows.forEach(q=>q.E.forEach(e=>e.h=1));const g=W.rows.map(q=>{const C=cOf(q.r),col=view==='yarn'?{...tones(C),fine:!o.thumb}:0,tc=TCH[q.st],h=q.y1-q.y0,tx=q.rs?W.T-.1:-.9,E=q.E.concat(o.thumb||view==='yarn'?[]:Array.from({length:tc},(_,i)=>({s:'ch',p:[tx,-(q.y0+(i+.5)*h/tc)],a:90})));
     return`<g fill="none" stroke-linecap="round" ${view==='yarn'?'':`stroke="${css({...C,L:Math.min(C.L,46)})}" stroke-width=".1"`}>${E.map(e=>stitch(e,view,col)).join('')}</g>`});
-  const c1=cOf(1),co={m:css(c1),d:shade(c1,-17),l:shade(c1,13)};g.push(`<g fill="none" stroke="${css({...c1,L:Math.min(c1.L,46)})}" stroke-width=".1">${Array.from({length:W.T},(_,i)=>stitch({s:'ch',p:[i,.2],a:0},view,co)).join('')}</g>`);
+  const c1=cOf(1),co={...tones(c1),fine:!o.thumb};g.push(`<g fill="none" stroke="${css({...c1,L:Math.min(c1.L,46)})}" stroke-width=".1">${Array.from({length:W.T},(_,i)=>stitch({s:'ch',p:[i,.2],a:0},view,co)).join('')}</g>`);
   if(view==='yarn')g.reverse();const side=o.thumb||view==='yarn'?1:3.9,x0=-side-.1,w=W.T-1+2*side+.2,y0=-W.H-.9,h=W.H+2;
   const q=W.rows[1],z=W.rows[Math.min(nR,W.rows.length-1)],mark=o.thumb||view==='yarn'?'':`<rect x="${1-.5}" y="${f(-z.y1+.02)}" width="${M}" height="${f(z.y1-q.y0)}" fill="#fde3c4"/>`,num=o.thumb||view==='yarn'?'':W.rows.map(q=>`<text x="${q.rs?W.T+.5:-1.5}" y="${f(-(q.y0+q.y1)/2+.3)}" font-size=".85" text-anchor="${q.rs?'start':'end'}" fill="#1b2147" font-family="Helvetica,Arial,sans-serif">${q.rs?'← '+q.r:q.r+' →'}</text>`).join('');
-  const L=step?pal.reduce((a,c)=>a+c.L,0)/pal.length:cOf(1).L,bg=view==='yarn'?(L>55?'#26305f':'#f4eef1'):'#fff';
+  const L=step?pal.reduce((a,c)=>a+c.L,0)/pal.length:cOf(1).L,bg=view==='yarn'?yarnBg(step?pal:[cOf(1)]):'#fff';
   return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f(x0)} ${f(y0)} ${f(w)} ${f(h)}" ${o.attr||''} role="img" aria-label="Stitch pattern"><rect x="${f(x0)}" y="${f(y0)}" width="${f(w)}" height="${f(h)}" fill="${bg}"/>${mark}${g.join('')}${num}</svg>`}
 const ordn=n=>n===2?'2nd':n===3?'3rd':n+'th',rset=D=>D.rows.length>1?D.rows.length===2?'rows 2 and 3':`rows 2 to ${D.rows.length+1}`:'row 2';
 function rowText(D,q){const u=unit(q),o=q.off?Math.min(q.off,u.w-1):0,many=k=>`${u.st} in the next${k>1?' '+k:''}`,end=(o?u.w-o:0);
@@ -812,7 +834,7 @@ let rideas=[];const newR=()=>rideas=Array.from({length:8},randRows);
 function sizeText(D){const M=multOf(D),st=setupSt(D),k=Math.max(1,Math.round((S.rwid*+S.yarn-1-D.er)/M)),T=k*M+1+D.er;return`Chain ${T+TCH[st]}. That gives ${T} stitches, about ${(T/+S.yarn).toFixed(1)} in wide at a typical gauge. Make a small swatch first, because lace spreads and raised stitches pull in.`}
 function drawR(){const D=S.r;$('r-title').textContent=tm(rName(D));$('r-stage').innerHTML=swatch(D);const ch=S.view==='chart',odd=D.rows.length%2;
   $('r-cap').textContent=ch?`The shaded box is one repeat: ${multOf(D)} stitches wide and ${D.rows.length} row${D.rows.length>1?'s':''} tall. Read odd rows right to left and even rows left to right.${odd?' Work turns each row, so every other repeat appears mirrored.':''}`:'';
-  $('r-key').innerHTML=ch?rSyms(D).map(k=>`<span>${symSvg(k)}${tm(SYM[k])}</span>`).join(''):'';
+  $('r-key').innerHTML=rSyms(D).map(k=>`<span>${symSvg(k)}${yarnKey(k)}${tm(SYM[k])}</span>`).join('');
   const w=writeRows(D),li=(t,x='')=>`<li style="grid-template-columns:minmax(0,1fr)">${x}<p style="margin:0">${tm(t)}</p></li>`;
   $('r-rows').innerHTML=li(w[0])+li(w[1])+D.rows.map((q,i)=>{const u=unit(q);let top;
     if(q.id==='filet')top=`<div class="row" style="gap:4px"><strong style="margin-right:6px">Row ${i+2}</strong>${[...q.cells].map((v,j)=>`<button data-f="${i}" data-j="${j}" aria-label="Row ${i+2}, square ${j+1}, ${v==='1'?'filled':'open'}" aria-pressed="${v==='1'}" style="width:32px;height:44px;border-radius:6px"></button>`).join('')}</div>`;
