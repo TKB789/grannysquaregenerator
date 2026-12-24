@@ -555,7 +555,7 @@ function paintG(D,from=0){const N=rounds(D),k=S.pal.length,P=D.plan||(D.plan={ho
   else if(S.gcm==='block'){const o=order(P,k);for(let i=from;i<N;i++)c[i]=o[Math.floor(i/b)%o.length]}
   else if(S.gcm==='motif'){const L=Math.max(2,P.how==='new'||P.how==='calm'||P.how==='block'?P.k:cycleOf(P).length),o=order(P,k);for(let i=from;i<N;i++)c[i]=o[(((i-pre)%L+L)%L)%o.length];}
   else if(!from){for(let i=0;i<N;i++){c[i]=Math.floor(Math.random()*k);if(i&&k>1&&c[i]===c[i-1])c[i]=(c[i]+1)%k}D.col=c;return balance(D)}
-  else{const w=Array(k).fill(.02);c.forEach((x,i)=>w[x%k]+=i+1);for(let i=from;i<N;i++){const o=w.map((v,j)=>k>1&&j===c[i-1]%k?0:v),t=o.reduce((x,y)=>x+y,0);let q=Math.random()*t,j=0;while(j<k-1&&(q-=o[j])>0)j++;c[i]=j;w[j]+=i+1}}
+  else{const w=Array(k).fill(.02);c.forEach((x,i)=>w[x%k]+=i+1);for(let i=from;i<N;i++){const o=w.map((v,j)=>k>1&&j===c[i-1]%k?0:v),t=o.reduce((x,y)=>x+y,0);let q=Math.random()*t,j=0;while(j<k-1&&(q-=o[j])>0)j++;c[i]=j;w[j]+=i+1}useAll(c,c.map((_,i)=>i+1),k,from)}
   D.col=c;return D}
 function randSquare(n,cen,allow){if(cen==='any'&&allow.length===1&&allow[0]==='granny')cen='classic';if(fitOn()&&n<=FITMAX)return matchSquare(n,cen,allow);const size=+S.gsize||0,cap=size?MAXR:n,cs=Object.keys(CEN).filter(k=>preN(k)<=cap),center=cen!=='any'&&CEN[cen]?cen:pick(cs),how=S.grow==='any'?pick(Object.keys(GROW)):S.grow,D={center,r:[],plan:makePlan(how,pick([2,3,4]),allow)};
   const ed=allow.filter(i=>U[i].last),edge=ed.length&&cap>preN(center)&&Math.random()<(cap>14?.7:.4);growSq(D,edge?cap-1:cap,allow,size);
@@ -570,7 +570,7 @@ function bulk(els,view){let p='',x='';const n=v=>+v.toFixed(2);
 /* thumbnails of big squares: one textured band per round */
 function bands(D,o){const pal=o.pal||S.pal,C=CEN[D.center],st=statesOf(D),z=[];if(C.ring)C.ring.forEach((g,i)=>z.push({c:i,r:g.r}));else if(C.lace)z.push({c:0,d:2.5});st.forEach((p,k)=>z.push({c:preN(D.center)-1+k,d:p.d,id:D.r[k-1]}));
   const m=z.at(-1).d+2,g=z.reverse().map(q=>{const c=gcol(q.c,D,pal),lace=q.id&&U[q.id].w>1;return q.r?`<circle r="${q.r}" fill="${css(c)}" stroke="${shade(c,-17)}" stroke-width=".3"/>`:`<rect x="${-q.d}" y="${-q.d}" width="${2*q.d}" height="${2*q.d}" rx=".8" fill="${css(c)}" stroke="${shade(c,-17)}" stroke-width=".35"/><rect x="${-q.d+.9}" y="${-q.d+.9}" width="${2*q.d-1.8}" height="${2*q.d-1.8}" fill="none" stroke="${shade(c,lace?-20:-9)}" stroke-width="1.1" stroke-dasharray="${lace?'.9 '+(U[q.id].w-.9).toFixed(1):'.25 .75'}"/>`}).join(''),L=gcol(rounds(D)-1,D,pal).L;
-  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-m} ${-m} ${2*m} ${2*m}" role="img" aria-label="Granny blanket"><rect x="${-m}" y="${-m}" width="${2*m}" height="${2*m}" fill="${L>55?(o.gray?grey(20):'#26305f'):(o.gray?grey(95):'#f4eef1')}"/>${g}</svg>`}
+  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-m} ${-m} ${2*m} ${2*m}" role="img" aria-label="Granny blanket"><rect x="${-m}" y="${-m}" width="${2*m}" height="${2*m}" fill="${o.gray?grey(8):YBG}"/>${g}</svg>`}
 /* ---------- where each stitch starts ----------
  Chart, the usual way: a stitch worked into a stitch touches it, and several in one stitch meet at that point.
  A stitch worked into a space floats over the chain, and several in one space stand side by side.
@@ -629,7 +629,7 @@ const drawParts=(P,col,fine)=>P.map(([,k,d,h])=>`<path d="${d}" fill="${col[k]}"
 /* many stitches at once: same shapes, joined into one path for each layer */
 function bulkYarn(els){const m=new Map;for(const e of els)for(const[l,k,d]of parts(e)){const q=l+k;m.set(q,(m.get(q)||'')+d)}return col=>[...m].sort((a,b)=>a[0]<b[0]?-1:1).map(([q,d])=>`<path d="${d}" fill="${col[q.slice(-1)]}" stroke="${col.d}" stroke-width=".07"/>`).join('')}
 /* background that stands apart from every yarn color in use */
-const yarnBg=pal=>{const q=s=>{const c=lch(s);return[c.L,c.C*Math.cos(c.h*Math.PI/180),c.C*Math.sin(c.h*Math.PI/180)]},P=pal.map(c=>q(css(c)));let b='',m=-1;for(const s of['#f4eef1','#26305f','#6d7079','#b9b4b8']){const a=q(s),d=Math.min(...P.map(p=>Math.hypot(a[0]-p[0],a[1]-p[1],a[2]-p[2])));if(d>m){m=d;b=s}}return b};
+const YBG='#121525',yarnBg=()=>YBG;
 const yarnKey=k=>{const e=k==='ch'||k==='sl'?{s:'ch',p:[0,0],a:0}:{s:k,b:k==='dc3tog'?[[-.75,1.05],[0,1.05],[.75,1.05]]:k==='dc2tog'?[[-.75,1.05],[.75,1.05]]:[[0,/^(sc|crab)/.test(k)?.6:1.05]],t:k==='picot'?[0,.5]:[0,/^(sc|crab)/.test(k)?-.5:-1]},c=S.pal.reduce((a,b)=>Math.abs(b.L-62)<Math.abs(a.L-62)?b:a);return`<svg viewBox="-1.3 -1.35 2.6 2.7" aria-hidden="true">${drawParts(parts(e),tones(c),true)}</svg>`};
 /* very big blankets seen whole: stitches are too small for strands, so use plain lines */
 function liteYarn(els){let p='',q='';const n=v=>+v.toFixed(1);for(const e of els){const[x,y]=e.t||e.p;q+=`M${n(x-.35)} ${n(y)}h.7`;if(e.b)for(const b of e.b)p+=`M${n(b[0])} ${n(b[1])}L${n(x)} ${n(y)}`}
@@ -671,7 +671,7 @@ function square(D,o={}){
   if(seat&&view==='yarn'&&!(!(o.win&&o.win[2]<150)&&B.rounds.length>45))seat.forEach(({loops:L},i)=>{if(!L.length)return;const id='rg'+(++rgid);g.push(`<g><g id="${id}">${loopG(L,tones(gcol(i,D,pal)))}</g>${B.rounds[i].full?'':[90,180,270].map(a=>`<use href="#${id}" transform="rotate(${a})"/>`).join('')}</g>`)});
   if(view==='yarn')g.push(ringG(B.rounds[0],tones(gcol(0,D,pal)),!seat));
   const H=B.d+m,lastC=gcol(B.rounds.length-1,D,pal);
-  const L=lastC.L,bg=view==='yarn'?(o.gray?(L>55?grey(20):grey(95)):yarnBg([...new Set(B.rounds.map((_,i)=>gcol(i,D,pal)))])):'#fff';
+  const L=lastC.L,bg=view==='yarn'?(o.gray?grey(8):YBG):'#fff';
   const ring=view==='chart'?`<circle r=".45" fill="none" stroke="#1b2147" stroke-width=".1"/>`:'';
   return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f(-H)} ${f(-H)} ${f(2*H)} ${f(2*H)}" ${o.attr||''} role="img" aria-label="Granny square"><rect x="${f(-H)}" y="${f(-H)}" width="${f(2*H)}" height="${f(2*H)}" fill="${bg}"/>${g.join('')}${ring}</svg>`}
 const UK={'half double crochet':'half treble crochet','double crochet':'treble crochet','single crochet':'double crochet','treble crochet':'double treble crochet',hdc:'htr',sc:'dc',dc2tog:'tr2tog',dc3tog:'tr3tog',FPdc:'FPtr',BPdc:'BPtr',dc:'tr',tr:'dtr',skip:'miss',skipped:'missed'};
@@ -912,7 +912,9 @@ function deal(w,pal,r){const n=pal.length,ac=pal.reduce((b,c,i)=>c.C>pal[b].C?i:
   let best=null,e0=1e9;for(let t=0;t<500;t++){const a=w.map(()=>{let q=r()*1,i=0;while(i<n-1&&(q-=T[i])>0)i++;return i}),g=Array(n).fill(0);a.forEach((c,i)=>g[c]+=w[i]/sum);
     let e=g.reduce((s,v,i)=>s+(v-T[i])**2+(v?0:.02),0);for(let i=1;i<a.length;i++)if(a[i]===a[i-1])e+=.004;if(e<e0){e0=e;best=a}}return best}
 const yarnOf=B=>B.rounds.map(q=>(q.full?1:4)*q.els.reduce((s,e)=>s+(e.s==='ch'?.5:Math.hypot(e.t[0]-e.b[0][0],e.t[1]-e.b[0][1])+.6)*(/puff|bobble|popcorn/.test(e.s)?3:1),0));
-function balance(D){if(S.bal==='even')return D;const a=deal(rounds(D)>14?Array.from({length:rounds(D)},(_,i)=>i+1):yarnOf(build(D)),S.pal,Math.random);D.col=D.col.map((c,i)=>a[i]??c);return D}
+/* a color with no round takes the smallest round of a color that has more than one */
+function useAll(c,w,n,from=0){for(let k=0;k<n;k++)if(!c.some(x=>x%n===k)){let b=-1;for(let i=from;i<w.length;i++)if(c.filter(x=>x%n===c[i]%n).length>1&&(b<0||w[i]<w[b]))b=i;if(b<0)break;c[b]=k}return c}
+function balance(D){if(S.bal==='even'){useAll(D.col,D.col.map((_,i)=>i+1),S.pal.length);return D}const a=deal(rounds(D)>14?Array.from({length:rounds(D)},(_,i)=>i+1):yarnOf(build(D)),S.pal,Math.random);D.col=D.col.map((c,i)=>a[i]??c);useAll(D.col,D.col.map((_,i)=>i+1),S.pal.length);return D}
 
 /* ---------- history: everything that has been on screen ---------- */
 let log={g:[],r:[],e:[],k:[],m:[]};try{const l=JSON.parse(localStorage.getItem(SK+'-log'));if(l)for(const t in log)if(Array.isArray(l[t]))log[t]=l[t]}catch{}
@@ -999,7 +1001,8 @@ function work(D,k,n){const M=multOf(D),I=M*k,T=I+1+D.er,rows=[];let kind=Array(T
 const soundRows=D=>D.rows.length>0&&multOf(D)<=24&&work(D,2,2+3*D.rows.length).valid;
 const rkey=q=>q.id+(q.off||0)+(q.cells||''),trueRepeat=D=>{const a=D.rows.map(rkey),n=a.length;for(let p=1;p<n;p++)if(n%p===0&&a.every((v,i)=>v===a[i%p]))return false;return true};
 const CLASSIC=[['Moss stitch',{er:1,rows:[{id:'moss'}]}],['Waffle stitch',{er:1,rows:[{id:'waf'},{id:'wag'}]}],['Lemon peel',{er:1,rows:[{id:'lemon'}]}],['Suzette stitch',{er:1,rows:[{id:'suz'}]}],['V-stitch',{er:1,rows:[{id:'vst'}]}],['Open filet mesh',{er:0,rows:[{id:'filet',cells:'0'}]}],['Filet diamonds',{er:0,rows:['00100','01110','11111','01110','00100','00000'].map(cells=>({id:'filet',cells}))}],['Shell stitch',{er:0,rows:[{id:'scal'},{id:'scal',off:3}]}],['Basketweave',{er:1,rows:[{id:'bwa'},{id:'bwa'},{id:'bwb'},{id:'bwb'}]}],['Spike stitch',{er:0,rows:[{id:'dc'},{id:'spike'}]}],['Bobble rows',{er:1,rows:[{id:'bobble'},{id:'sc'}]}]];
-function stripes(D){const n=S.pal.length;D.col=S.bal!=='even'&&n>1?deal(Array(10).fill(1),S.pal,Math.random):Array.from({length:12},(_,i)=>i);const o=Math.floor(Math.random()*n);if(S.bal==='even')D.col=D.col.map(i=>(i+o)%n);return D}
+function stripes(D){const n=S.pal.length,z=stripes_(D);useAll(z.col,z.col.map((_,i)=>i+1),n);return z}
+function stripes_(D){const n=S.pal.length;D.col=S.bal!=='even'&&n>1?deal(Array(10).fill(1),S.pal,Math.random):Array.from({length:12},(_,i)=>i);const o=Math.floor(Math.random()*n);if(S.bal==='even')D.col=D.col.map(i=>(i+o)%n);return D}
 function randRows(){const n=S.rn||1+Math.floor(Math.random()*6);
   for(let t=0;t<600;t++){const sty=S.rstyle==='any'?pick(['tex','lace','raise','lace','raise','tex','filet']):S.rstyle;let D;
     if(sty==='filet'){const m=pick(n===1?[2,3,4,5]:[4,5,6,7,8]),h=Math.ceil(m/2),line=()=>{const a=Array.from({length:h},()=>Math.random()<.45?'1':'0');return[...a,...a.slice(0,m-h).reverse()].join('')},R_=[];for(let i=0;i<n;i++)R_.push(line());if(n>3)for(let i=0;i<Math.floor((n-1)/2);i++)R_[n-2-i]=R_[i];D={er:0,rows:R_.map(cells=>({id:'filet',cells}))};if(!R_.some(a=>a.includes('1')))continue}
