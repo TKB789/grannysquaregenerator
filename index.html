@@ -72,9 +72,17 @@ main section[hidden],#pbar[hidden]{display:none}@media(max-width:600px){header.b
 #msg{pointer-events:none;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1b2147;color:#fff;padding:12px 18px;border-radius:10px;max-width:90vw;z-index:9}#msg:empty{display:none}
 </style>
 <header class="band"><div class="wrap"><h1>Granny square studio</h1>
-<nav aria-label="Studios"><a href="#granny">Granny squares</a><a href="#color">Color</a><a href="#seen">History</a><a href="#saved">Saved</a></nav></div></header>
+<nav aria-label="Main"><a href="#granny" class="bk">‹ Back to my square</a><a href="#saved">Saved</a><a href="#seen">History</a></nav></div></header>
 <div id="strip" aria-label="Current palette"></div>
 <div class="bar band" id="pbar"><div class="wrap"><button id="p-new">New palette</button><button id="p-keep">Same values, new hues</button><span class="soft">These colors flow into your patterns. The number is each color’s value, 0 dark to 100 light.</span></div></div>
+<style>
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body:has(#s-granny:not([hidden]))>header{display:none}header.band{padding-block:8px}nav{width:100%;margin:0;gap:4px}nav .bk{margin-right:auto}body:has(#s-color:not([hidden])) nav a:not(.bk){display:none}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr 1.32fr;gap:0}.tabs button{border-radius:0;margin-left:-1.5px;padding:6px 2px;font-size:14.5px;min-height:46px;white-space:nowrap}.tabs button:first-child{border-radius:12px 0 0 12px;margin-left:0}.tabs button:last-child{border-radius:0 12px 12px 0}.tabs button[aria-expanded=true]{background:var(--indigo);border-color:var(--indigo);color:#fff}
+@media(min-width:900px){.tabs{display:flex}.tabs button[data-t]{display:none}.tabs #g-my{border-radius:10px;margin:0;padding-inline:18px}}
+@media(max-width:899px){#s-granny{padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}#s-granny .two{gap:0}#s-granny .stack2{gap:8px}#g-title{line-height:1.25}#s-granny .pic{width:100%;margin-inline:auto}#s-granny .vsw{padding:3px;border-radius:14px}#s-granny .vsw::before{inset:3px 50% 3px 3px;border-radius:11px}#s-granny .vsw button{min-height:40px;padding-block:2px}#s-granny .vsw svg{width:38px;height:31px}
+#s-granny .inches{margin-top:-2px}#s-granny .inches b,#s-granny .inches i{margin-top:1px}#s-granny .inches button{padding-block:2px}#s-granny .inches small{margin-top:1px;line-height:1.35}#s-granny .fold{border:0}#s-granny .fold>summary{display:none}#s-granny .foldin{padding:16px 0 10px}}
+</style>
 <main>
 <section id="s-granny" class="band"><div class="wrap"><div class="row sw2" hidden><a href="#granny" aria-current="page">Granny squares</a><a href="#rows">Stitch patterns</a><a href="#leaf">Flowers and lace</a><a href="#shape">Make a shape</a></div></div><div class="wrap two">
  <div class="stack2">
@@ -320,7 +328,7 @@ main section[hidden],#pbar[hidden]{display:none}@media(max-width:600px){header.b
  <div class="row" style="margin-top:32px"><button id="h-out">Download a backup</button><button id="h-in">Load a backup</button><button id="h-clear">Clear this list</button><input type="file" id="h-file" accept=".json,application/json" hidden></div>
  <p class="soft" style="margin-top:8px">A backup holds your history and saved ideas. Browsers can clear stored data, so download one now and then, or use it to move to another device.</p></div></section>
 
-<section id="s-saved" class="band" hidden><div class="wrap"><h2 style="margin-bottom:10px">Saved ideas</h2><p class="soft">Kept in this browser on this device. Use the backup button on the History page to keep a copy.</p><div class="thumbs" id="z-list" style="grid-template-columns:repeat(auto-fill,minmax(min(46%,190px),1fr))"></div></div></section>
+<section id="s-saved" class="band" hidden><div class="wrap"><h2 style="margin-bottom:10px">Saved squares</h2><p class="soft">Kept in this browser on this device. Use the backup button on the History page to keep a copy.</p><div class="thumbs" id="z-list" style="grid-template-columns:repeat(auto-fill,minmax(min(46%,190px),1fr))"></div></div></section>
 </main>
 <div id="msg" role="status"></div>
 <script>
@@ -573,7 +581,7 @@ function seatOn(chs,tops,els,view){const C=seatGrid(chs,c=>c.p),T=seatGrid(tops,
     for(const c of C(b)){const r=c.a*Math.PI/180,x=b[0]-c.p[0],y=b[1]-c.p[1],w=x*Math.cos(r)+y*Math.sin(r),v=y*Math.cos(r)-x*Math.sin(r);if(Math.abs(w)<=.56&&Math.abs(v)<=.62){near.push(c);if(!m||Math.abs(w)<Math.abs(m.w))m={c,w,r}}}
     if(m){const two=near.some(c=>c!==m.c&&Math.abs(Math.sin((c.a-m.c.a)*Math.PI/180))<.3),w=two?m.w:Math.max(-.18,Math.min(.18,m.w)),x=m.c.p[0]+w*Math.cos(m.r),y=m.c.p[1]+w*Math.sin(m.r),g=gr.find(q=>q.c===e.c&&Math.hypot(q.x-x,q.y-y)<.46);
       if(g){g.L.push([e,i]);g.sx+=x;g.sy+=y}else gr.push({x,y,sx:x,sy:y,r:m.r,c:e.c,L:[[e,i]],diag:Math.abs(Math.abs(b[0])-Math.abs(b[1]))<.02});return}
-    if(view!=='chart')return;let z=null,d=.75;for(const q of T(b))if(q!==e){const l=Math.hypot(q.t[0]-b[0],q.t[1]-b[1]);if(l<d){d=l;z=q}}
+    if(view!=='chart')return;let z=null,d=.75,d2=9;for(const q of T(b))if(q!==e){const l=Math.hypot(q.t[0]-b[0],q.t[1]-b[1]);if(l<d){d2=d;d=l;z=q}else if(l<d2)d2=l}if(z&&d2-d<.12)return;
     if(z){const n=z.b.length,mx=z.b.reduce((a,v)=>a+v[0],0)/n,my=z.b.reduce((a,v)=>a+v[1],0)/n,l=Math.hypot(z.t[0]-mx,z.t[1]-my)||1;set(e,i,[z.t[0]+(mx-z.t[0])/l*.08,z.t[1]+(my-z.t[1])/l*.08],1)}})}
   const loops=[];for(const g of gr){const n=g.L.length,cx=g.sx/n,cy=g.sy/n,ux=Math.cos(g.r),uy=Math.sin(g.r),al=e=>(e.t[0]-cx)*ux+(e.t[1]-cy)*uy;g.L.sort((a,b)=>al(a[0])-al(b[0]));
     let t=0,s=0;for(const[e]of g.L){t+=(e.t[0]-cx)*-uy+(e.t[1]-cy)*ux;s+=al(e)}const o=t<0?-1:1,gap=n>1?Math.min(.3,.92/(n-1)):0,sh=g.diag&&n>1&&g.L.every(([e])=>al(e)*s>0)?Math.sign(s)*n*gap/2:0;
@@ -634,7 +642,7 @@ function stitch(e,view,col){
   const t=e.t,b=e.b[0],bm=[e.b.reduce((a,v)=>a+v[0],0)/e.b.length,b[1]],L=Math.hypot(t[0]-bm[0],t[1]-bm[1])||1,ux=(t[0]-bm[0])/L,uy=(t[1]-bm[1])/L,nx=-uy,ny=ux;
   const P=(k,o)=>`${f(bm[0]+ux*k+nx*o)} ${f(bm[1]+uy*k+ny*o)}`,ang=f(Math.atan2(ny,nx)*180/Math.PI);
   const line=(d)=>`<path d="${d}"/>`,bar=(k,w=.27)=>`M${P(k,-w)}L${P(k,w)}`,sl=k=>`M${P(k-.13,-.2)}L${P(k+.13,.2)}`;
-  const k0=e.k0??.12,k1=L-.08;
+  const k0=e.k0??.12,k1=L-.08,ks=e.k0===0&&L>1.9?.5:k0,stem=ks>k0?`M${P(k0,0)}L${P(ks,0)}`:'';
   switch(e.s){
    case'sc':{const a=Math.min(k0,.04),k=a+(k1-a)*.56;return line(`M${P(a,0)}L${P(k1,0)}${bar(k,.26)}`)}
    case'spike':return line(`${bar(k1-.24,.26)}M${P(k1,0)}L${P(k1-.4,0)}Q${P(L*.5,.42)} ${P(.12,.06)}M${P(.34,-.14)}L${P(.06,.06)}L${P(.34,.26)}`);
@@ -645,9 +653,9 @@ function stitch(e,view,col){
    case'tr':return line(`M${P(k0,0)}L${P(k1,0)}${bar(k1)}${sl(L*.5)}${sl(L*.65)}`);
    case'FPdc':case'BPdc':{const q=e.s==='FPdc'?1:-1;return line(`M${P(k1,0)}L${P(.45,0)}Q${P(0,0)} ${P(.05,.32*q)}Q${P(.2,.42*q)} ${P(.35,.3*q)}${bar(k1)}${sl(L*.65)}`)}
    case'dc2tog':case'dc3tog':return line(e.b.map(q=>{const mx=q[0]+(t[0]-q[0])*.5,my=q[1]+(t[1]-q[1])*.5;return`M${f(q[0])} ${f(q[1]-(e.k0??.1))}L${P(k1,0)}M${f(mx-.17)} ${f(my+.1)}L${f(mx+.17)} ${f(my-.1)}`}).join('')+bar(k1));
-   case'puff':return line([-.42,0,.42].map(o=>`M${P(k0,0)}Q${P(L/2,o*2)} ${P(k1,0)}`).join('')+bar(k1));
-   case'bobble':return line([-.4,-.2,0,.2,.4].map(o=>`M${P(k0,0)}Q${P(L/2,o*2)} ${P(k1,0)}`).join('')+bar(k1)+[-.3,0,.3].map(o=>`M${P(L*.5-.08,o-.1)}L${P(L*.5+.08,o+.1)}`).join(''));
-   case'popcorn':return line([-.4,-.2,0,.2,.4].map(o=>`M${P(k0,0)}Q${P(L/2,o*2)} ${P(k1-.1,o*.5)}`).join(''))+`<ellipse transform="translate(${P(k1,0)}) rotate(${ang})" rx=".36" ry=".15" fill="#fff"/>`;
+   case'puff':return line(stem+[-.42,0,.42].map(o=>`M${P(ks,0)}Q${P(L/2,o*2)} ${P(k1,0)}`).join('')+bar(k1));
+   case'bobble':return line(stem+[-.4,-.2,0,.2,.4].map(o=>`M${P(ks,0)}Q${P(L/2,o*2)} ${P(k1,0)}`).join('')+bar(k1)+[-.3,0,.3].map(o=>`M${P(L*.5-.08,o-.1)}L${P(L*.5+.08,o+.1)}`).join(''));
+   case'popcorn':return line(stem+[-.4,-.2,0,.2,.4].map(o=>`M${P(ks,0)}Q${P(L/2,o*2)} ${P(k1-.1,o*.5)}`).join(''))+`<ellipse transform="translate(${P(k1,0)}) rotate(${ang})" rx=".36" ry=".15" fill="#fff"/>`;
    case'picot':return[[-.35,.4,-50],[0,.78,0],[.35,.4,50]].map(([o,k,a])=>`<ellipse transform="translate(${f(t[0]+o)} ${f(t[1]-k)}) rotate(${a})" rx=".27" ry=".14"/>`).join('')}
   return''}
 const gcol=(i,D,pal)=>pal[(D.col[i]??i)%pal.length];
@@ -1998,6 +2006,18 @@ const PAL=document.createElement('div');{
   {const r_=$('k-new').parentElement;r_.replaceWith($('k-title'));$('k-title').style.marginBottom='12px';$('k-sw').after(main($('k-new'),$('k-undo'),$('k-save')),row($('k-keep')));$('k-title').after($('k-sw'));const g=lab('k-n').parentElement;g.replaceWith(fold('co-set','Palette settings',g.cloneNode(false)));document.querySelector('[data-f=co-set] .grid2').append(...g.childNodes);document.querySelectorAll('#s-color .bandy').forEach((e,i)=>{e.firstElementChild.remove();const f_=fold('co-'+i,['Swap hues and keep the values','See the colors on your projects'][i]);e.replaceWith(f_);f_.lastChild.append(...e.childNodes)})}
 }
 /* put the palette in the open page's Colors section */
+/* ---------- phones: the whole square on one screen ----------
+ Name, view, picture, sizes, buttons, then one bottom row. The picture takes whatever height is left. */
+{const L=$('g-title').closest('.stack2')||$('g-title').parentElement,R_=document.querySelector('#s-granny .ctl'),F_=[...R_.querySelectorAll('.fold')],small=matchMedia('(max-width:899px)'),pic=$('g-stage').parentElement,bar=document.createElement('div'),T=$('g-title');let all='';try{all=JSON.parse(localStorage.getItem(SK+'-folds'))?.['*']}catch{}
+  bar.className='tabs';bar.id='g-tabs';const B_=['Stitches','Colors','Pattern'].map((t,i)=>{const b=document.createElement('button');b.textContent=t;b.dataset.t=F_[i].dataset.f;b.setAttribute('aria-label',F_[i].firstElementChild.textContent);return b}),my=document.createElement('button');my.textContent='My squares';my.id='g-my';bar.append(...B_,my);L.append(bar);
+  const mark=()=>B_.forEach((b,i)=>b.setAttribute('aria-expanded',F_[i].open)),go=y=>scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  const start_=()=>{if(small.matches&&!all)F_.forEach(d=>d.open=false);mark()};start_();small.addEventListener('change',start_);F_.forEach(d=>d.addEventListener('toggle',mark));
+  B_.forEach((b,i)=>b.onclick=()=>{const on=!F_[i].open;F_.forEach((d,j)=>d.open=on&&j===i);mark();fit();go(on?pic.getBoundingClientRect().top+scrollY-8:0)});
+  my.onclick=()=>location.hash=saved.length?'saved':'seen';
+  function fit(){if(tab!=='granny')return;if(!small.matches){pic.style.maxWidth=T.style.fontSize='';return}
+    T.style.whiteSpace='nowrap';let z=26;do T.style.fontSize=z+'px';while(T.scrollWidth>T.clientWidth&&--z>17);if(z<=17)T.style.whiteSpace='';
+    const box=L.getBoundingClientRect(),rest=box.top+scrollY+box.height-pic.offsetHeight,end=parseFloat(getComputedStyle($('s-granny')).paddingBottom);pic.style.maxWidth=Math.max(200,Math.min(L.clientWidth,Math.floor(document.documentElement.clientHeight-rest-end)))+'px'}
+  const ro=new ResizeObserver(fit);ro.observe($('g-in'));ro.observe(L.querySelector('.mainrow'));new MutationObserver(fit).observe(T,{childList:true});addEventListener('resize',fit);addEventListener('hashchange',()=>requestAnimationFrame(fit));document.fonts?.ready.then(fit);requestAnimationFrame(fit)}
 const placePal=()=>{const s=document.querySelector(`#s-${tab} .pal`),g=s?.querySelector('.palseg');if(!s)return PAL.prepend($('strip'),$('p-new'),$('p-edit'));s.prepend($('strip'));g.prepend($('p-new'));g.append($('p-edit'))};
 function route(){const h=location.hash.slice(1);tab=TABS.includes(h)?h:HOME;placePal();for(const k of['granny','rows','leaf','shape','paper','fabric','mosaic','color','seen','saved'])$('s-'+k).hidden=k!==tab;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+(['rows','shape','leaf'].includes(tab)?'granny':tab)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(tab==='saved')drawZ();else if(tab==='seen')drawH();else if(tab==='fabric'){if(F){$('f-side').value=S.side;drawF()}else useFab(0)}else if(tab==='mosaic'){pics0();openM()}else{if(tab==='color')dirty.color=1;show()}}
 function sync(){for(const[i,v]of Object.entries({'g-n':S.n,'g-center':S.cen,'g-yarn':S.yarn,'g-grow':S.grow,'g-mot':S.mot,'g-fit':S.fit,'g-gcm':S.gcm,'g-blk':S.gblk,'g-size-to':S.gsize,'t-kind':S.tkind,'t-pic':S.tpic,'t-fin':S.tfin,'r-wt':S.yarn,'r-w':S.rwid,'r-style':S.rstyle,'r-stripe':S.rstripe,'g-terms':S.terms,'e-side':S.side,'e-w':S.w,'e-h':S.h,'e-mode':S.e.mode,'e-var':S.e.vary,'c-pm':S.pm,'c-fm':S.fm,'c-pw':S.pw,'c-ph':S.ph,'c-fw':S.fw,'c-fh':S.fh,'c-gap':S.gap,'c-seam':S.seam,'k-n':S.pal.length,'k-mood':S.mood,'k-plan':S.plan,'k-harm':S.harm,'k-bal':S.bal}))$(i).value=v;$('c-hole').checked=S.hole}
