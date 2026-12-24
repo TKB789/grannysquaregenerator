@@ -474,6 +474,13 @@ function corner(d,c){const o=[];const p=c===3?[[-.75,0],[0,0],[0,.75]]:[[-.55,0]
 /* no stitch may be drawn taller than its own height, so the outer stitches of a shell curve down */
 const TALL={crab:1.05,scblo:1.05,sc:1.05,hdc:2,dc:2,tr:3.3};
 const even=e=>{const m=TALL[e.s];if(!m||!e.b)return e;const[a,b]=e.b[0],x=e.t[0]-a,y=e.t[1]-b,l=Math.hypot(x,y);if(l>m)e.t=[a+x*m/l,b+y*m/l];return e};
+const PETS={puff:'Puff petals',bobble:'Bobble petals',popcorn:'Popcorn petals'},petOf=D=>PETS[D.pt]?D.pt:CEN[D.center].ring?.[1]?.s;
+/* another center under the same outer rounds: keep as many of them as possible, and end on the same stitch count if it can */
+function reCenter(D0,cen){const n0=rounds(D0),T0=statesOf(D0).at(-1).T,pre=preN(cen),R=Math.max(0,n0-pre),old=D0.r,top=Math.min(R,old.length),ok=[...new Set([...S.allow,...old])].filter(q=>!U[q].last);if(!ok.length)ok.push('dc');let best=null;
+  for(let keep=top;keep>=0&&(!best||(top-keep)*1.5<best.s);keep--)for(let t=0;t<(R===keep?1:120);t++){const D={center:cen,r:[]},tail=old.slice(old.length-keep);let p=p0of(D),good=true;
+    for(let i=0;i<R&&good;i++){const last=i===R-1,j=i-(R-keep);let id;if(j>=0)id=tail[j];else{const o=ok.filter(q=>fits(q,p,last)&&mirrors(q,p));id=o.length?pick(seated(o,p)):null}if(!id||!fits(id,p,last)||!mirrors(id,p))good=false;else{D.r.push(id);p=after(p,id,D)}}
+    if(!good)continue;const s=Math.abs(p.T-T0)+(top-keep)*1.5;if(!best||s<best.s)best={s,r:D.r,T:p.T}}
+  const D={...cl(D0),center:cen,r:best?best.r:Array(R).fill('dc')};delete D.pt;const n=rounds(D);if(D.fit)D.fit=n;if(n>D.col.length)paintG(D,D.col.length);D.dT=statesOf(D).at(-1).T-T0;return D}
 function build(D){
   const out=[],C=CEN[D.center];let p;
   const top=(d)=>-(d-.25);
@@ -481,7 +488,7 @@ function build(D){
     p={T,d,solid:1};
     if(C.lace){const d2=dOf(9),e=[];for(let i=0;i<3;i++){e.push({s:'tr',b:[[-d*.93,-d*.93]],t:[px(i,9),top(d2)]},{s:'ch',p:[px(i+3,9),top(d2)],a:0},{s:'tr',b:[[d*.93,-d*.93]],t:[px(i+6,9),top(d2)]})}
       out.push({n:'Lace corners',els:e.concat(corner(d2,3)),x:'(3 tr, ch 3, 3 tr) in each ch-3 space, with ch 3 between corners; join.',T:9,d:d2});p={T:9,d:d2,solid:0}}
-  }else{let r0=.5;C.ring.forEach((g,k)=>{const st=360/g.n,off=g.n===16||g.n===4?0:g.n===12?(k?0:15):22.5,e=[];
+  }else{let r0=.5;C.ring.map((g,k)=>k&&PETS[D.pt]?{...g,s:D.pt,x:g.x.replace(/puff|bobble/,D.pt)}:g).forEach((g,k)=>{const st=360/g.n,off=g.n===16||g.n===4?0:g.n===12?(k?0:15):22.5,e=[];
       for(let i=0;i<g.n;i++){const a=off+i*st;e.push({s:g.s,b:[polar(g.i||r0+.1,a)],t:polar(g.r-.2,a)});for(let j=0;j<g.ch;j++){const q=a+st*(.5+(j-(g.ch-1)/2)*(g.ch===3?.2:.24));e.push({s:'ch',p:polar(g.r,q),a:90-q})}}
       out.push({n:k?'Petal round':C.n,els:e,full:1,x:g.x,d:g.r,cnt:g.n});r0=g.r});
     const o=C.off,md=midOf(D),half=o.ang.length*o.each/2,T=2*o.a+2*half+md,d=dOf(T),e=md?[{s:'ch',p:[0,top(d)],a:0}]:[];
@@ -935,7 +942,7 @@ function drawG(){const D=S.g,B=build(D),stt=statesOf(D),N=B.rounds.length,cutAt=
   $('g-key').innerHTML=usedSym(B).map(k=>`<span>${symSvg(k)}${yarnKey(k)}${tm(SYM[k])}</span>`).join('');
   const pre=preN(D.center);
   $('g-rounds').innerHTML=B.rounds.map((r,i)=>{if(i<cutAt)return'';const c=gcol(i,D,S.pal),k=i-pre;
-    return`<li><button data-c="${i}" style="background:${css(c)}" aria-label="Round ${i+1} color, ${nameOf(c)}. Tap to change"></button>${k<0?`<strong style="align-self:center">Round ${i+1}: ${tm(r.n)}</strong>`:`<select data-r="${k}" aria-label="Round ${i+1} stitch">${optsFor(stt,k,D).map(o=>`<option value="${o}" ${o===r.id?'selected':''}>Round ${i+1}: ${tm(U[o].n)}${D.fit&&grw(o)!==grw(r.id)?' (changes size)':''}</option>`).join('')}</select>`}<p>${tm(r.x)}</p></li>`}).join('');
+    return`<li><button data-c="${i}" style="background:${css(c)}" aria-label="Round ${i+1} color, ${nameOf(c)}. Tap to change"></button>${k<0?i===0?`<select data-cen aria-label="Center">${Object.entries(CEN).map(([o,c])=>`<option value="${o}" ${o===D.center?'selected':''}>Round 1: ${tm(c.n)}</option>`).join('')}</select>`:i===1&&CEN[D.center].ring?.[1]?`<select data-pt aria-label="Round 2 petals">${Object.entries(PETS).map(([o,t])=>`<option value="${o}" ${o===petOf(D)?'selected':''}>Round 2: ${t}</option>`).join('')}</select>`:`<strong style="align-self:center">Round ${i+1}: ${tm(r.n)}</strong>`:`<select data-r="${k}" aria-label="Round ${i+1} stitch">${optsFor(stt,k,D).map(o=>`<option value="${o}" ${o===r.id?'selected':''}>Round ${i+1}: ${tm(U[o].n)}${D.fit&&grw(o)!==grw(r.id)?' (changes size)':''}</option>`).join('')}</select>`}<p>${tm(r.x)}</p></li>`}).join('');
   $('g-match').textContent=matchNote(D,B.T);$('g-rule').textContent=tm('Single crochet counts as 1 step, half double and double crochet as 2, and treble crochet as 3. Two single crochet rounds equal one double crochet round. One treble crochet round plus one single crochet round equals two double crochet rounds.')+' The size number is how big a plain square with that many '+tm('double crochet')+' rounds would be. Every matching square has the same total steps, so it ends with the same stitches on each side, and the last round is plain so squares join stitch to stitch. Picot and scallop edges are left out, because they don’t join neatly.';S.n=N;sizeLine(B.T);$('g-n').value=N;$('g-less').disabled=N<=2;$('g-plus').disabled=N>=MAXR;$('g-size').textContent=`${(()=>{const w=yarnOf(B),t=w.reduce((a,b)=>a+b,0),g={};w.forEach((v,i)=>{const n=nameOf(gcol(i,D,S.pal));g[n]=(g[n]||0)+v/t});return'Yarn by color: about '+Object.entries(g).sort((a,b)=>b[1]-a[1]).map(([n,v])=>R(v*100)+'% '+n.toLowerCase()).join(', ')+'.'})()} ${tm(NOTES)}`;
   $('v-chart').setAttribute('aria-pressed',S.view==='chart');$('v-yarn').setAttribute('aria-pressed',S.view==='yarn');$('g-undo').disabled=!hist.g.length;note('g');keep()}
 const drawIdeas=()=>{};
@@ -958,7 +965,7 @@ for(const[i,k]of[['g-gcm','gcm'],['g-blk','gblk']])$(i).onchange=e=>{push('g');S
 $('g-more').onclick=()=>{gAll=!gAll;drawG()};
 $('g-all').onclick=()=>{S.allow=[...ALL];chk();rollG()};$('g-basic').onclick=()=>{S.allow=['sc','hdc','dc','tr','granny'];chk();rollG()};
 $('g-rounds').onclick=e=>{const b=e.target.closest('button');if(b){push('g');const i=+b.dataset.c;S.g.col[i]=((S.g.col[i]??i)%S.pal.length+1)%S.pal.length;drawG();document.querySelector(`#g-rounds [data-c="${i}"]`).focus()}};
-$('g-rounds').onchange=e=>{push('g');S.g.r[+e.target.dataset.r]=e.target.value;drawG()};
+$('g-rounds').onchange=e=>{const E=e.target;if(E.dataset.cen!=null||E.dataset.pt!=null){push('g');const n=rounds(S.g);if(E.dataset.pt!=null)S.g.pt=E.value;else{S.g=reCenter(S.g,E.value);const d=S.g.dT,m=rounds(S.g);delete S.g.dT;if(m!==n)say(`This center takes ${m} rounds.`);else if(d)say(`With this center the square is a little ${d>0?'bigger':'smaller'}.`)}drawG();document.querySelector(E.dataset.pt!=null?'#g-rounds [data-pt]':'#g-rounds [data-cen]')?.focus({preventScroll:true});return}push('g');S.g.r[+e.target.dataset.r]=e.target.value;drawG()};
 
 for(const v of['chart','yarn'])$('v-'+v).onclick=()=>{S.view=v;dirty.rows=1;drawG();drawIdeas()};
 $('g-svg').onclick=()=>save('granny-square.svg',card(S.g).svg);
@@ -1950,7 +1957,7 @@ $('h-in').onclick=()=>$('h-file').click();
 const num=(v,a,b,d)=>Number.isFinite(+v)?Math.max(a,Math.min(b,+v)):d;
 const okRows=d=>{try{return !!d&&Array.isArray(d.rows)&&d.rows.length>0&&d.rows.length<=6&&Array.isArray(d.col)&&d.col.length>0&&(d.er===0||d.er===1)&&d.rows.every(q=>q.id==='filet'?/^[01]{1,8}$/.test(q.cells):ROWU.includes(q.id)&&(!q.off||Number.isInteger(q.off)&&q.off>0&&q.off<13))&&soundRows(d)}catch{return false}};
 function clean(z,t){const pal=(z.pal||[]).slice(0,6).map(c=>({L:num(c.L,4,97,50),C:num(c.C,0,130,20),h:num(c.h,0,360,0),lock:!!c.lock}));if(pal.length<2)return null;const o={pal,at:num(z.at,0,8e15,Date.now())};
-  if(z.g&&CEN[z.g.center]&&Array.isArray(z.g.r)&&Array.isArray(z.g.col))o.g={center:z.g.center,...(z.g.fit?{fit:Math.floor(num(z.g.fit,1,MAXR,6))}:{}),r:z.g.r.filter(x=>U[x]).slice(0,MAXR),...(z.g.plan&&GROW[z.g.plan.how]&&Array.isArray(z.g.plan.m)&&(z.g.plan.how==='new'||z.g.plan.how==='block'||z.g.plan.m.some(x=>U[x]))?{plan:{how:z.g.plan.how,k:Math.floor(num(z.g.plan.k,1,12,3)),m:z.g.plan.m.filter(x=>U[x]).slice(0,MAXR)}}:{}),col:z.g.col.slice(0,MAXR+4).map(x=>Math.floor(num(x,0,50,0)))};
+  if(z.g&&CEN[z.g.center]&&Array.isArray(z.g.r)&&Array.isArray(z.g.col))o.g={center:z.g.center,...(Object.hasOwn(PETS,z.g.pt)?{pt:z.g.pt}:{}),...(z.g.fit?{fit:Math.floor(num(z.g.fit,1,MAXR,6))}:{}),r:z.g.r.filter(x=>U[x]).slice(0,MAXR),...(z.g.plan&&GROW[z.g.plan.how]&&Array.isArray(z.g.plan.m)&&(z.g.plan.how==='new'||z.g.plan.how==='block'||z.g.plan.m.some(x=>U[x]))?{plan:{how:z.g.plan.how,k:Math.floor(num(z.g.plan.k,1,12,3)),m:z.g.plan.m.filter(x=>U[x]).slice(0,MAXR)}}:{}),col:z.g.col.slice(0,MAXR+4).map(x=>Math.floor(num(x,0,50,0)))};
   if(z.r&&okRows(z.r))o.r={er:z.r.er,rows:z.r.rows.map(q=>q.id==='filet'?{id:'filet',cells:q.cells}:{id:q.id,off:q.off||0}),col:z.r.col.slice(0,14).map(x=>Math.floor(num(x,0,50,0)))};
   if(z.e&&layOf(z.e.key)){o.e={key:z.e.key,seed:num(z.e.seed,0,2**31,1),cseed:num(z.e.cseed,0,2**31,1),mode:['dir','shape','ring','scrap'].includes(z.e.mode)?z.e.mode:'dir',vary:z.e.vary==='mix'?'mix':'same',bal:!!z.e.bal};o.sel=(z.sel||[]).filter(x=>PICK.includes(x))}
   if(t==='m'){if(!z.s)return null;o.s=okMo(z.s)}
