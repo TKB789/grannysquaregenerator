@@ -14,7 +14,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#14172b);--ink:light-dark(#1b2147,#eceefb);--soft:light-dark(#565c80,#aab0d4);--line:light-dark(#cfd3e8,#3a4070);--field:light-dark(#f3f4fb,#1d2140);--indigo:#2b3f8c;--hot:light-dark(#d43d12,#ff8a63);--btn:#d43d12;--head:"Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0;touch-action:manipulation}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
 .band{padding:24px max(4vw,16px)}.wrap{max-width:1240px;margin:auto}
 h1,h2,h3{font-family:var(--head);line-height:1.1;margin:0}h2{font-size:28px}h3{font-size:19px;margin:0 0 10px}
@@ -154,6 +154,8 @@ html:has(.fs),body:has(.fs){overflow:hidden}#s-granny.fs{position:fixed;inset:0;
 @media(max-height:480px){#s-granny.fs .mainrow{gap:6px}#s-granny.fs .mainrow button{font-size:13px!important;padding-inline:3px!important}#s-granny.fs #g-undo{width:38px}}
 .ystat h4{margin:0 0 8px;font-size:16px}.ybar{display:flex;height:14px;border-radius:7px;overflow:hidden}.ystat ul{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:15px}.ystat li{display:flex;align-items:center;gap:8px}.ystat li i{width:16px;height:16px;border-radius:50%;flex:none;border:1px solid var(--line)}.ystat li b{min-width:38px}.ystat p{margin:8px 0 0;font-size:14px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.tips{margin:4px 0 12px}.tips ul{margin:0;padding-left:20px;font-size:14.5px;line-height:1.45}.tips li{margin:0 0 6px}
 #s-color .kset{margin:22px 0 10px;font-size:19px}
+/* iPhones zoom the page in when a field's text is under 16px */
+@media(max-width:899px){select,textarea,dialog input,#s-granny select,#s-color select{font-size:16px!important}}
 </style>
 </head>
 <body>
