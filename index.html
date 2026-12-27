@@ -1000,7 +1000,7 @@ $('g-copy').onclick=()=>copy(tm(gName(S.g))+'\n\n'+written(S.g,build(S.g)).join(
 const find_=()=>null;
 
 /* ---------- color UI ---------- */
-const vIcons=()=>{const E=U.granny.i.map(e=>even({s:e.s,b:e.b.map(v=>[v,0]),t:[e.t,-1.95]})),vb='-1 -2.65 4 3.2',ch=`<svg viewBox="${vb}" aria-hidden="true" style="background:#fff"><g fill="none" stroke="#1b2147" stroke-width=".15" stroke-linecap="round">${E.map(e=>stitch(e,'chart')).join('')}</g></svg>`,yn=yarnPic(E,vb,`style="background:${YBG}"`);{$('v-chart').innerHTML=ch+'<span>Chart</span>';$('v-yarn').innerHTML=yn+'<span>Yarn</span>'}return $('strip')};
+const vIcons=()=>{const E=U.granny.i.map(e=>even({s:e.s,b:e.b.map(v=>[v,0]),t:[e.t,-1.95]})),vb='-1 -2.65 4 3.2',ch=`<svg viewBox="${vb}" aria-hidden="true" style="background:#fff"><g fill="none" stroke="#1b2147" stroke-width=".15" stroke-linecap="round">${E.map(e=>stitch(e,'chart')).join('')}</g></svg>`,yn=yarnPic(E,vb,`style="background:${YBG}"`,KEYC);{$('v-chart').innerHTML=ch+'<span>Chart</span>';$('v-yarn').innerHTML=yn+'<span>Yarn</span>'}return $('strip')};
 const strip=()=>vIcons().innerHTML=S.pal.map(c=>`<div style="background:${css(c)};color:${on(c.L)}">${R(c.L)}</div>`).join('');
 function check(){const L=S.pal.map(c=>c.L).sort((a,b)=>a-b);let m=99;for(let i=1;i<L.length;i++)m=Math.min(m,L[i]-L[i-1]);
   $('k-check').textContent=m<8?`Two colors are only ${R(m)} apart in value, so they will blend at a distance. Move one slider if you want them to separate.`:`The closest two colors are ${R(m)} apart in value, so each one stays distinct even in gray.`}
