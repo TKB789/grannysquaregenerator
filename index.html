@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="#14172b" media="(prefers-color-scheme:dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23d2eaeb'/%3E%3Crect x='5' y='5' width='22' height='22' rx='3' fill='%23c9a49b'/%3E%3Crect x='10' y='10' width='12' height='12' rx='2' fill='%23003f45'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23007893'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?3">
 <meta name="apple-mobile-web-app-title" content="Granny squares">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -591,11 +591,13 @@ const bulkYarn=(els,plain)=>{const m=new Map,dp=plain?1:2;for(const[lay,n,M,back
 
 /* background that stands apart from every yarn color in use */
 const YBG='#121525';
-const midPal=()=>S.pal.reduce((a,b)=>Math.abs(b.L-62)<Math.abs(a.L-62)?b:a),yarnPic=(E,vb,at='')=>{const c=tones(midPal());return`<svg viewBox="${vb}" aria-hidden="true" ${at}><g style="${colVar(c)}">${drawParts(stack(E),c)}</g></svg>`};
+const midPal=()=>S.pal.reduce((a,b)=>Math.abs(b.L-62)<Math.abs(a.L-62)?b:a),yarnPic=(E,vb,at='',col=midPal())=>{const c=tones(col);return`<svg viewBox="${vb}" aria-hidden="true" ${at}><g style="${colVar(c)}">${drawParts(stack(E),c)}</g></svg>`};
+/* the stitch key is always the same blue, whatever colors the square has */
+const KEYC=lch('#46aedb'),keyPic=(E,vb)=>yarnPic(E,vb,'',KEYC);
 /* stitch key: the ends of the stitches on both sides show, fading out, so the loops on top look closed */
-const keyRow=(E,y,vb)=>{const id='kf'+(++rgid),c=tones(midPal()),side=E[0].s==='crab'?x=>({...E[0],b:[[x,.5]],t:[x,0]}):x=>({s:'ch',p:[x,y],a:0}),P=stack([-1,1].map(side).concat(E)),part=q=>drawParts(P.filter(p=>p[0]>=6===q),c);
+const keyRow=(E,y,vb)=>{const id='kf'+(++rgid),c=tones(KEYC),side=E[0].s==='crab'?x=>({...E[0],b:[[x,.5]],t:[x,0]}):x=>({s:'ch',p:[x,y],a:0}),P=stack([-1,1].map(side).concat(E)),part=q=>drawParts(P.filter(p=>p[0]>=6===q),c);
   return`<svg viewBox="${vb}" aria-hidden="true"><linearGradient id="${id}"><stop offset="0" stop-color="#000"/><stop offset=".3" stop-color="#fff"/><stop offset=".7" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="${id}m" maskUnits="userSpaceOnUse" x="-1.22" y="${y-1}" width="2.44" height="2"><path fill="url(#${id})" d="M-1.22 ${y-1}h2.44v2h-2.44z"/></mask><g style="${colVar(c)}">${part(false)}<g mask="url(#${id}m)">${part(true)}</g></g></svg>`};
-const yarnKey=k=>{if(k==='sl')return yarnPic([{s:'ch',p:[0,0],a:0,sl:1}],'-1.1 -1.1 2.2 2.2');if(k==='ch')return keyRow([{s:'ch',p:[0,0],a:0}],0,'-1.22 -1.22 2.44 2.44');if(k==='picot')return yarnPic([{s:k,b:[[0,.5]],t:[0,.5]}],'-1.1 -1.1 2.2 2.2');if(k==='crab')return keyRow([{s:k,b:[[0,.5]],t:[0,0]}],0,'-1.22 -1.22 2.44 2.44');
+const yarnKey=k=>{if(k==='sl')return keyPic([{s:'ch',p:[0,0],a:0,sl:1}],'-1.1 -1.1 2.2 2.2');if(k==='ch')return keyRow([{s:'ch',p:[0,0],a:0}],0,'-1.22 -1.22 2.44 2.44');if(k==='picot')return keyPic([{s:k,b:[[0,.5]],t:[0,.5]}],'-1.1 -1.1 2.2 2.2');if(k==='crab')return keyRow([{s:k,b:[[0,.5]],t:[0,0]}],0,'-1.22 -1.22 2.44 2.44');
   const L=k==='spike'?2.3:TALL_[k]||1.9,h=L/2,w=Math.max(1.3,h+(k==='FPdc'?.62:.45)),y0=-w-(k==='FPdc'?-.12:.05);return keyRow([{s:k,b:k==='dc3tog'?[[-.75,h],[0,h],[.75,h]]:k==='dc2tog'?[[-.75,h],[.75,h]]:[[0,h]],t:[0,-h]}],-h,`${-w} ${y0} ${2*w} ${2*w}`)};
 
 /* the yarn view has its own copy of the rounds: half double and crab rounds are really shorter than the chart shows,
